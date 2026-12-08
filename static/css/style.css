@@ -380,6 +380,23 @@ form input[readonly] { background: var(--checkbox-bg); color: var(--muted); curs
 /* Voci con testo lungo (es. strategie): una per riga a tutta larghezza, il testo puo' andare a capo */
 .checkbox-list.checkbox-list-full { grid-template-columns: 1fr; }
 
+/* Tipologie di gara/staffette (PC e telefono): 7 voci per colonna, nomi su una
+   riga sola e scorrimento orizzontale se le colonne non ci stanno. */
+.checkbox-list.checkbox-list-scroll {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-template-rows: repeat(7, auto);
+    grid-auto-columns: minmax(max-content, 1fr);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+}
+.checkbox-list-scroll .checkbox-item { white-space: nowrap; }
+/* Altre voci con i cerchi M/F (es. tipologie extra): colonne larghe, niente testo
+   spezzato lettera per lettera. */
+.checkbox-list:not(.checkbox-list-scroll):has(.esaurito-toggle) { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.checkbox-item:has(.esaurito-toggle) { word-break: normal; overflow-wrap: normal; }
+
 /* Posti esauriti per una tipologia di gara: cerchio cliccabile che diventa rosso; la
    riga/voce corrispondente diventa grigia e non e' piu' selezionabile dagli atleti. */
 .checkbox-item:has(.esaurito-toggle) { justify-content: space-between; gap: 10px; }
@@ -667,20 +684,6 @@ h1 .icon, h2 .icon, h3 .icon { width: 26px; height: 26px; vertical-align: -6px; 
     .table th, .table td { padding: 8px 6px; font-size: 0.9em; }
 
     .checkbox-list { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
-
-    /* Liste con testo lungo (es. tipologie di gara/staffette): invece di
-       stringere le colonne fino a troncare il testo, le teniamo larghe e
-       lasciamo scorrere la lista in orizzontale, come le tabelle larghe. */
-    .checkbox-list.checkbox-list-scroll {
-        grid-auto-flow: column;
-        grid-template-columns: none;
-        grid-template-rows: repeat(7, auto);
-        grid-auto-columns: minmax(max-content, 1fr);
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 6px;
-    }
-    .checkbox-list-scroll .checkbox-item { white-space: nowrap; }
 
     /* Tabelle "a card": ogni riga diventa un blocco con etichetta:valore,
        invece di una tabella larga da scorrere in orizzontale. Le tabelle che
