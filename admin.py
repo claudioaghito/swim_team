@@ -1,7 +1,8 @@
-﻿import csv
+import csv
 import io
 import json
 import os
+import uuid
 import shutil
 import zipfile
 from datetime import datetime
@@ -907,7 +908,7 @@ def nuova_gara():
 
         try:
             gara.programma_gare_file = _salva_upload(
-                request.files.get("programma_gare"), "programmi_gare", f"programma_{gara.id}",
+                request.files.get("programma_gare"), "programmi_gare", f"programma_{gara.id}_{uuid.uuid4().hex[:10]}",
                 current_app.config["ALLOWED_PDF_EXT"],
             )
         except ValueError as e:
@@ -1588,11 +1589,16 @@ def modifica_gara(gara_id):
 
         try:
             nuovo_programma = _salva_upload(
-                request.files.get("programma_gare"), "programmi_gare", f"programma_{gara.id}",
+                request.files.get("programma_gare"), "programmi_gare", f"programma_{gara.id}_{uuid.uuid4().hex[:10]}",
                 current_app.config["ALLOWED_PDF_EXT"],
             )
             if nuovo_programma:
+                # Nome file nuovo a ogni caricamento: cosi' il telefono non riusa
+                # una copia vecchia in cache. Il vecchio file viene eliminato.
+                vecchio_programma = gara.programma_gare_file
                 gara.programma_gare_file = nuovo_programma
+                if vecchio_programma and vecchio_programma != nuovo_programma:
+                    _elimina_file("programmi_gare", vecchio_programma)
         except ValueError as e:
             db.session.rollback()
             flash(str(e), "danger")
@@ -1632,7 +1638,10 @@ def programma_gara(gara_id):
     if not gara.programma_gare_file:
         abort(404)
     cartella = os.path.join(current_app.config["UPLOAD_FOLDER"], "programmi_gare")
-    return send_from_directory(cartella, gara.programma_gare_file)
+    risposta = make_response(send_from_directory(cartella, gara.programma_gare_file))
+    # Il PDF puo' cambiare (nuovo caricamento, trofeo eliminato e id riusato): mai in cache.
+    risposta.headers["Cache-Control"] = "no-store"
+    return risposta
 
 
 @admin_bp.route("/gare/<int:gara_id>/programma/vedi")
