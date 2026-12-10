@@ -1638,7 +1638,16 @@ def programma_gara(gara_id):
     if not gara.programma_gare_file:
         abort(404)
     cartella = os.path.join(current_app.config["UPLOAD_FOLDER"], "programmi_gare")
-    risposta = make_response(send_from_directory(cartella, gara.programma_gare_file))
+    scarica = request.args.get("scarica") == "1"
+    nome_download = None
+    if scarica:
+        # Nome del file scaricato = nome e data del trofeo: sul telefono due trofei
+        # diversi non finiscono piu' con lo stesso nome (e non si apre quello vecchio).
+        base = secure_filename(f"programma_{gara.nome}_{gara.data.isoformat()}") or f"programma_{gara.id}"
+        nome_download = f"{base}.pdf"
+    risposta = make_response(send_from_directory(
+        cartella, gara.programma_gare_file, as_attachment=scarica, download_name=nome_download,
+    ))
     # Il PDF puo' cambiare (nuovo caricamento, trofeo eliminato e id riusato): mai in cache.
     risposta.headers["Cache-Control"] = "no-store"
     return risposta

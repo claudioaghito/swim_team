@@ -3,7 +3,7 @@
 {% block content %}
 <div class="actions">
     <a class="btn" href="{{ torna_url }}">&larr; Torna indietro</a>
-    <a class="btn" href="{{ url_for('admin.programma_gara', gara_id=gara.id) }}">{{ icon('download') }} Scarica</a>
+    <a class="btn" href="{{ url_for('admin.programma_gara', gara_id=gara.id, scarica=1) }}">{{ icon('download') }} Scarica</a>
 </div>
 <div class="card">
     <h3>Programma gare — {{ gara.nome }}</h3>
